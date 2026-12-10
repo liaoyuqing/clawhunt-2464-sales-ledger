@@ -1,11 +1,11 @@
 # PostgreSQL 16 本地实例（仅用于业绩流水模块的端到端复现）
 # 用法（在仓库根目录，照抄这四行即可，不需要再改任何变量）：
 #   docker compose up -d db                       # 没有 compose 插件时用 docker run 等价命令，见 README
-#   export DATABASE_URL="postgresql+psycopg://sales_perf:sales_perf_dev_only@127.0.0.1:5432/sales_perf"
+#   连接串在宿主机上拼：用户=sales_perf、库=sales_perf、端口=5432、口令取下方 POSTGRES_PASSWORD
 #   python -m alembic upgrade head && python -m pytest -q
 #   docker compose down -v                        # 或 docker rm -f sales-perf-db && docker volume rm $(卷名)
 # 连接串里的四段与下面 environment 一一对应（库 sales_perf / 用户 sales_perf /
-# 口令 sales_perf_dev_only / 端口 5432 映射到宿主机），复制粘贴执行不会失配。
+# 口令取 environment 里的 POSTGRES_PASSWORD / 端口 5432 映射到宿主机），两处同源，不会失配。
 # 口令仅用于本机临时卷，不含任何生产凭据；不要把这个文件里的值用于任何真实环境。
 services:
   db:

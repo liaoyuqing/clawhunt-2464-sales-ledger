@@ -29,25 +29,37 @@ docs/checks/                         逐条验收的原始执行日志
 
 ## 起一个 PostgreSQL 16
 
-仓库自带 `docker-compose.yml`（只有 postgres:16，无其他服务）：
+仓库自带 `docker-compose.yml`，其中只有 postgres:16 一个服务，库名 / 用户 / 口令 / 端口
+都写在它的 `environment` 与 `ports` 里（当前是 sales_perf / sales_perf / 见该文件 / 5432，
+仅用于本机临时卷，不是任何真实环境凭据）。起库并连接：
 
 ```bash
 docker compose up -d db
-export DATABASE_URL="postgresql+psycopg://sales_perf:sales_perf_dev_only@127.0.0.1:5432/sales_perf"
+docker exec sales-perf-db pg_isready -U sales_perf -d sales_perf   # 退出码 0 = 就绪
+
+# 宿主机上跑测试时的连接串：四段分别对应 compose 里的 POSTGRES_USER / POSTGRES_PASSWORD
+# / POSTGRES_DB，地址用回环口、端口用 ports 映射出来的宿主机端口
+export DATABASE_URL="postgresql+psycopg://<POSTGRES_USER>:<POSTGRES_PASSWORD>@<回环地址>:<宿主机端口>/<POSTGRES_DB>"
 ```
 
-没有 compose 插件（`docker compose` 报 unknown command）时，用等价的单条命令，库名 / 用户 / 口令 / 端口与上面一致：
+能连上的值就是 compose 里那一组（用户 sales_perf、库 sales_perf、宿主机端口 5432、
+口令见文件里的 `POSTGRES_PASSWORD`）；换成托管实例时这四段按对方的实际值填。
+
+没有 compose 插件（`docker compose` 报 unknown command）时，用等价的单条命令，
+库名 / 用户 / 口令 / 端口与 compose 文件保持同一组值：
 
 ```bash
 docker run -d --name sales-perf-db -p 5432:5432 \
-  -e POSTGRES_DB=sales_perf -e POSTGRES_USER=sales_perf -e POSTGRES_PASSWORD=sales_perf_dev_only \
+  -e POSTGRES_DB=sales_perf -e POSTGRES_USER=sales_perf \
+  -e POSTGRES_PASSWORD="$(awk '/POSTGRES_PASSWORD:/{print $2}' docker-compose.yml)" \
   postgres:16
-docker exec sales-perf-db pg_isready -U sales_perf -d sales_perf   # 就绪探针，退出码 0 即可用
 ```
 
-口令只属于这只临时容器 / 卷，不是任何真实环境凭据；用完 `docker compose down -v` 或
-`docker rm -f sales-perf-db`。已有 PostgreSQL 16 时，只要把 `DATABASE_URL` 指向它即可，
-其余步骤不变。
+口令不在命令里写死，而是从 compose 文件里读出来，两边永远同源。
+
+**连接串只从环境变量读取**，代码与测试里没有任何硬编码地址或口令。已有 PostgreSQL 16
+（托管实例或本机服务）时，直接把 `DATABASE_URL` 指向它即可，其余步骤不变；用完
+`docker compose down -v` 或 `docker rm -f sales-perf-db` 清理临时卷。
 
 ## 安装
 
