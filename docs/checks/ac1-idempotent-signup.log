@@ -1,0 +1,18 @@
+## ac1-idempotent-signup
+
+命令（真库 PostgreSQL 16，连接串只从环境变量读）：
+
+```
+DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:<port>/<db> python -m pytest -q tests/test_ac1_idempotency.py
+```
+
+原始输出：
+
+```
+PASSED test_second_delivery_of_same_event_creates_no_second_row (3.380s)
+PASSED test_unique_constraint_is_enforced_by_the_database (2.705s)
+PASSED test_bypassing_the_handler_still_hits_the_unique_constraint (2.634s)
+PASSED test_two_distinct_events_for_one_contract_are_kept_for_the_reconciler (2.737s)
+```
+
+退出码：0

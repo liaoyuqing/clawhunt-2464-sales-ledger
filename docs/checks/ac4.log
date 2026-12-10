@@ -1,0 +1,9 @@
+# ac4 — 命令与原始输出（原样生成）
+# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由 DATABASE_URL 注入，不入日志
+date: 2026-12-10
+$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_ac4_immutability.py
+tests/test_ac4_immutability.py::test_update_is_rejected_by_the_database ERROR [ 16%]
+tests/test_ac4_immutability.py::test_delete_is_rejected_by_the_database ERROR [ 33%]
+tests/test_ac4_immutability.py::test_update_that_matches_no_row_is_still_rejected ERROR [ 50%]
+tests/test_ac4_immutability.py::test_truncate_is_rejected_by_the_database ERROR [ 66%]
+# exit code: 1

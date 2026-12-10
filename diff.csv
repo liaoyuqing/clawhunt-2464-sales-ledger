@@ -1,0 +1,9 @@
+scope,period_month,owner_id,contract_id,derived_amount_cents,ledger_amount_cents,diff_cents,signed_cents,reversal_cents,voided_month
+contract,2027-01,,0a0e3df4-7007-533d-9f0b-83ea8d0a45b0,0,0,0,540000,0,2027-01
+contract,2026-07,,4457ef11-2399-599a-85c5-a284f41e1a3a,0,0,0,860000,0,2026-07
+contract,,,4c54e535-fbe9-59fb-be08-175fc2b03cd4,1200000,1200000,0,1200000,0,
+contract,,,51b28426-d2c1-5777-9cea-0aade5a8b2b1,2400000,2400000,0,2400000,0,
+contract_row,,ef2f5a8b-4455-56c2-a8d9-8ce2ca30968a,0a0e3df4-7007-533d-9f0b-83ea8d0a45b0,,0,,540000,-540000,2027-01
+contract_row,,07aea70a-9748-56ee-8c19-52346a3fd365,4457ef11-2399-599a-85c5-a284f41e1a3a,,0,,860000,-860000,2026-07
+contract_row,,ef2f5a8b-4455-56c2-a8d9-8ce2ca30968a,4c54e535-fbe9-59fb-be08-175fc2b03cd4,,1200000,,1200000,0,
+contract_row,,ed79bf91-ddad-5228-8adf-314ca040d5c9,51b28426-d2c1-5777-9cea-0aade5a8b2b1,,2400000,,2400000,0,

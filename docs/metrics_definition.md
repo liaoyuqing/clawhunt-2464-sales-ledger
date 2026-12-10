@@ -65,8 +65,13 @@
 | `trg_perf_entries_period_month` | BEFORE INSERT，行级 | `period_month` 与 `occurred_at` 的上海年月不一致时拒绝 |
 
 拒绝由 PL/pgSQL `RAISE EXCEPTION` 完成，SQLSTATE `P0001`，消息固定包含
-`sales_performance_entries is append-only`。应用层没有、也不需要“先查再改”的兜底：
-任何直连数据库的 UPDATE / DELETE / TRUNCATE 同样失败。
+`sales_performance_entries is append-only`（月份闸的消息是
+`period_month ... does not match occurred_at ... in Asia/Shanghai`，同为 `P0001`）。
+应用层没有、也不需要“先查再改”的兜底：任何直连数据库的 UPDATE / DELETE / TRUNCATE 同样失败。
+
+月份闸的比较对象是 `to_char(NEW.occurred_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM')`，
+时区是函数体里的字面量，与客户端会话 `TimeZone`、与应用层的系统时区都无关；
+所以直连 SQL 或另一个服务写同一张表时，月份也只能是上海日历月。
 
 ## 5. 核对脚本
 

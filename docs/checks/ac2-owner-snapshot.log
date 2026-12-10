@@ -1,0 +1,17 @@
+## ac2-owner-snapshot
+
+命令（真库 PostgreSQL 16，连接串只从环境变量读）：
+
+```
+DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:<port>/<db> python -m pytest -q tests/test_ac2_ownership.py
+```
+
+原始输出：
+
+```
+PASSED test_owner_and_team_snapshot_survive_a_later_reassignment (3.329s)
+PASSED test_reassignment_event_never_rewrites_the_ledger (2.596s)
+PASSED test_signed_event_without_owner_snapshot_is_refused (2.470s)
+```
+
+退出码：0

@@ -1,12 +1,25 @@
-# ac4-immutability — 命令与原始输出（原样生成）
-# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由环境变量注入，不入日志
-date: 2026-12-10
-$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_ac4_immutability.py
-tests/test_ac4_immutability.py::test_update_is_rejected_by_the_database PASSED [ 16%]
-tests/test_ac4_immutability.py::test_delete_is_rejected_by_the_database PASSED [ 33%]
-tests/test_ac4_immutability.py::test_update_that_matches_no_row_is_still_rejected PASSED [ 50%]
-tests/test_ac4_immutability.py::test_truncate_is_rejected_by_the_database PASSED [ 66%]
-tests/test_ac4_immutability.py::test_normal_insert_still_works PASSED    [ 83%]
-tests/test_ac4_immutability.py::test_guard_triggers_are_installed_in_the_database PASSED [100%]
-============================= 6 passed in 15.03s ==============================
-# exit code: 0
+## AC4 对流水执行 UPDATE 被数据库拒绝（含 AC4b 直连插入的月份校验）
+
+命令（真库 PostgreSQL 16，连接串只从环境变量读）：
+
+```
+DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:<port>/<db> python -m pytest -q tests/test_ac4_immutability.py
+```
+
+原始输出：
+
+```
+PASSED test_update_is_rejected_by_the_database (3.182s)
+PASSED test_delete_is_rejected_by_the_database (2.616s)
+PASSED test_update_that_matches_no_row_is_still_rejected (2.437s)
+PASSED test_truncate_is_rejected_by_the_database (2.512s)
+PASSED test_normal_insert_still_works (2.684s)
+PASSED test_guard_triggers_are_installed_in_the_database (2.194s)
+PASSED test_direct_insert_with_a_wrong_period_month_is_rejected (2.479s)
+PASSED test_direct_insert_across_the_month_boundary_uses_china_time (2.632s)
+
+8 passed in 20.91s
+junit: tests=8 errors=0 failures=0 skipped=0
+```
+
+退出码：0

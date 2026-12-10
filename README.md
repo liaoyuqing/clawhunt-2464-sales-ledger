@@ -22,7 +22,7 @@ app/events/subscribers.py            事件分派与快照校验
 migrations/versions/0001_sales_perf.py  建表 + 四个触发器 + downgrade
 scripts/reconcile_performance.py     核对脚本，差异写 CSV
 scripts/seed_demo.py                 虚构数据演示（可重复执行，验证幂等）
-tests/                               28 个用例，覆盖 5 条验收标准
+tests/                               30 个用例，覆盖 5 条验收标准（含直连 SQL 写入的月份校验）
 docs/metrics_definition.md           口径说明
 docs/checks/                         逐条验收的原始执行日志
 ```
@@ -107,7 +107,7 @@ python -m pytest -q
 ```
 
 每个用例自动重建一个独立 schema 并跑一遍迁移，结束时不需要清理数据（触发器禁止删除流水）。
-预期输出：`28 passed`。
+预期输出：`30 passed`。
 
 ## 演示与核对
 

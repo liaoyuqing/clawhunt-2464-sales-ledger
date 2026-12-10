@@ -1,0 +1,19 @@
+## ac3-void-reversal
+
+命令（真库 PostgreSQL 16，连接串只从环境变量读）：
+
+```
+DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:<port>/<db> python -m pytest -q tests/test_ac3_reversal.py
+```
+
+原始输出：
+
+```
+PASSED test_void_writes_exactly_one_negative_reversal (3.251s)
+PASSED test_original_signed_row_is_untouched_by_the_void (3.720s)
+PASSED test_reversal_books_into_the_void_month_not_the_signed_month (2.908s)
+PASSED test_replayed_void_event_adds_no_second_reversal (3.100s)
+PASSED test_void_of_a_contract_without_a_signed_entry_is_ignored (3.395s)
+```
+
+退出码：0
