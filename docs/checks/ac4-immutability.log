@@ -8,5 +8,5 @@ tests/test_ac4_immutability.py::test_update_that_matches_no_row_is_still_rejecte
 tests/test_ac4_immutability.py::test_truncate_is_rejected_by_the_database PASSED [ 66%]
 tests/test_ac4_immutability.py::test_normal_insert_still_works PASSED    [ 83%]
 tests/test_ac4_immutability.py::test_guard_triggers_are_installed_in_the_database PASSED [100%]
-============================= 6 passed in 14.42s ==============================
+============================= 6 passed in 15.03s ==============================
 # exit code: 0

@@ -4,5 +4,5 @@ date: 2026-12-10
 $ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_period_month_guard.py
 tests/test_period_month_guard.py::test_database_rejects_a_period_month_that_disagrees_with_occurred_at PASSED [ 50%]
 tests/test_period_month_guard.py::test_database_accepts_the_month_it_computes_itself PASSED [100%]
-============================== 2 passed in 4.93s ==============================
+============================== 2 passed in 5.18s ==============================
 # exit code: 0

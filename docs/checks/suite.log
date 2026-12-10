@@ -30,5 +30,5 @@ tests/test_migration.py::test_upgrade_creates_tables_and_triggers PASSED [ 89%]
 tests/test_migration.py::test_downgrade_drops_triggers_before_the_table_and_can_be_re_applied PASSED [ 92%]
 tests/test_period_month_guard.py::test_database_rejects_a_period_month_that_disagrees_with_occurred_at PASSED [ 96%]
 tests/test_period_month_guard.py::test_database_accepts_the_month_it_computes_itself PASSED [100%]
-======================== 28 passed in 80.02s (0:01:20) ========================
+======================== 28 passed in 86.28s (0:01:26) ========================
 # exit code: 0

@@ -288,7 +288,7 @@ def reconcile(engine: Engine, output_path: Path) -> ReconcileResult:
         )
     result.duplicate_signed = [(str(cid), int(count)) for cid, count in duplicates]
     result.contracts_unbalanced = len(result.contract_differences)
-    if not result.contract_rows:
+    if result.contracts_compared == 0:
         # 合同层一条都没比到：查询或数据断了，不能当「无差异」放过。
         # 这条是「核对没跑成」，不是某个合同不平衡，所以不计入 contracts_unbalanced。
         result.contract_differences.append(

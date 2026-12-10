@@ -8,5 +8,5 @@ tests/test_ac5_reconcile.py::test_reconcile_is_read_only PASSED          [ 50%]
 tests/test_ac5_reconcile.py::test_cross_month_reversal_balances_per_contract PASSED [ 66%]
 tests/test_ac5_reconcile.py::test_properly_reversed_contract_is_clean PASSED [ 83%]
 tests/test_ac5_reconcile.py::test_missing_reversal_is_caught_by_the_contract_balance PASSED [100%]
-============================= 6 passed in 21.83s ==============================
+============================= 6 passed in 22.54s ==============================
 # exit code: 0

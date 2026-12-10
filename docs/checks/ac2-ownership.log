@@ -5,5 +5,5 @@ $ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_ac2_o
 tests/test_ac2_ownership.py::test_owner_and_team_snapshot_survive_a_later_reassignment PASSED [ 33%]
 tests/test_ac2_ownership.py::test_reassignment_event_never_rewrites_the_ledger PASSED [ 66%]
 tests/test_ac2_ownership.py::test_signed_event_without_owner_snapshot_is_refused PASSED [100%]
-============================== 3 passed in 7.63s ==============================
+============================== 3 passed in 7.71s ==============================
 # exit code: 0

@@ -112,16 +112,15 @@ def test_a_tampered_ledger_produces_one_diff_row_and_exit_code_1(session, schema
     assert "diff_rows=1" in proc.stdout
     assert rows[0] == HEADER
     # 差异段：月度 1 条 + 合同守恒 1 条；审计段：每合同 1 行（含重复 signed 造成的 1 条重复差异）
-    # 合同层差异 1 条；核对范围为空另有一条 no_contract_compared 占位，属诊断行
-    assert "contract_diff_rows=2" in proc.stdout
+    assert "contract_diff_rows=1" in proc.stdout
     scopes = [row[0] for row in rows[1:]]
     assert scopes.count("month") == 1
-    # 合同层：1 条真实差异（signed_rows=2）+ 1 条「无合同可核对」诊断行
-    assert scopes.count("contract") == 2
+    # 合同层：1 条真实差异（signed_rows=2）
+    assert scopes.count("contract") == 1
     # 审计段按 signed 行出：正常 1 行合同 1 条，重复 signed 会额外多一条，属预期
     assert scopes.count("contract_row") == 2
     assert scopes.index("month") < scopes.index("contract")
-    assert scopes.index("contract") < len(scopes) - scopes[::-1].index("contract_row") - 1
+    assert scopes.index("contract") < scopes.index("contract_row")
 
     scope, period_month, owner_id, _contract, derived, ledger, diff = rows[1][:7]
     assert scope == "month"
@@ -259,8 +258,8 @@ def test_missing_reversal_is_caught_by_the_contract_balance(session, schema, tmp
 
     assert proc.returncode == 1
     assert "RESULT: DIFF" in proc.stdout
-    # 合同层差异 1 条；核对范围为空另有一条 no_contract_compared 占位，属诊断行
-    assert "contract_diff_rows=2" in proc.stdout
+    # 合同层恰好 1 条差异：合同已作废、冲回流水缺失
+    assert "contract_diff_rows=1" in proc.stdout
     contract_diff = next(row for row in rows[1:] if row[0] == "contract")
     _scope, _month, _owner, contract_id, derived, ledger, diff = contract_diff[:7]
     assert _scope == "contract"

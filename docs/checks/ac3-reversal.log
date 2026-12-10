@@ -7,5 +7,5 @@ tests/test_ac3_reversal.py::test_original_signed_row_is_untouched_by_the_void PA
 tests/test_ac3_reversal.py::test_reversal_books_into_the_void_month_not_the_signed_month PASSED [ 60%]
 tests/test_ac3_reversal.py::test_replayed_void_event_adds_no_second_reversal PASSED [ 80%]
 tests/test_ac3_reversal.py::test_void_of_a_contract_without_a_signed_entry_is_ignored PASSED [100%]
-============================= 5 passed in 12.86s ==============================
+============================= 5 passed in 13.12s ==============================
 # exit code: 0

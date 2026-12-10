@@ -4,5 +4,5 @@ date: 2026-12-10
 $ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_migration.py
 tests/test_migration.py::test_upgrade_creates_tables_and_triggers PASSED [ 50%]
 tests/test_migration.py::test_downgrade_drops_triggers_before_the_table_and_can_be_re_applied PASSED [100%]
-============================== 2 passed in 7.94s ==============================
+============================== 2 passed in 8.42s ==============================
 # exit code: 0
