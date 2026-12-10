@@ -76,10 +76,45 @@
 - 合同 `status in ('signed','voided')`：按 `signed_at` 的上海年月 + `owner_id` 汇总
   `first_year_amount_cents`；
 - 合同 `status = 'voided'`：再按 `voided_at` 的上海年月 + `owner_id` 汇总相反数；
-- 与流水 `SUM(amount_cents)` 按 `(period_month, owner_id)` 全外连接逐项比对，差额写
-  `diff.csv`（`period_month, owner_id, derived_amount_cents, ledger_amount_cents, diff_cents`）。
+核对分**两层**，两层都必须为 0：
+
+1. **月度层**（`(period_month, owner_id)`）：流水 `SUM(amount_cents)` 与合同表按签约月 / 作废月
+   重算的结果全外连接逐项比对。这一层能抓住串月、串人、多头入账。
+2. **合同层**（`contract_id`）：每张合同都必须满足
+   - `signed` 流水恰好 1 条；
+   - 只有 `status='voided'` 的合同才有 `reversal`，且恰好 1 条；
+   - 合同净额 `SUM(amount_cents)` = 未作废时为 `first_year_amount_cents`、作废后为 `0`。
+
+   这一层是为跨月冲回设的：签约在 2026-04、作废在 2026-06 时，月度层两侧都非零（一边 +A、
+   一边 -A），**只看月度会把「冲回漏写」和「该有却没有」混在一起看不出来**；合同层直接问
+   「这张合同的流水净额是不是 0」，漏一条冲回立刻暴露。
+
+差异写进同一个 `diff.csv`，用 `scope` 列区分三段：
+`scope=month` 填 `period_month` / `owner_id`；`scope=contract` 填 `contract_id`、期望净额与实际净额；
+`scope=contract_row` 是每张合同的审计明细（签约额、冲回额、作废月，供人工对账），即使无差异也照写。
+列固定为 `scope, period_month, owner_id, contract_id, derived_amount_cents, ledger_amount_cents,
+diff_cents, signed_cents, reversal_cents, voided_month`。
+
+标准输出的固定字段（可直接被运维脚本解析）：
+
+| 字段 | 含义 |
+| --- | --- |
+| `groups_compared` | 月度层比对到的 `(period_month, owner_id)` 组数 |
+| `diff_rows` | 月度层差异行数 |
+| `contracts_compared` / `contracts_checked` | 合同层比对 / 通过的合同数 |
+| `contracts_unbalanced` | 合同层不平衡的合同数（不含「无合同可核对」诊断行） |
+| `contract_diff_rows` | 合同层差异行总数（含「无合同可核对」诊断行） |
+| `per_contract_rows` | 审计明细行数 |
+| `duplicate_signed_contracts` | 同一合同多条 `signed` 的合同数 |
+
+合同层不平衡时，`stderr` 会逐条给出合同 id 与原因
+（`signed_rows_must_be_1` / `reversal_rows_must_match_voided` /
+`net_amount_not_equal_first_year` / `net_amount_not_zero_for_voided_contract`），
+运维不必自己翻 CSV 判断错在哪一步。
 
 退出码：差异为 0 → `0`；有差异或同一合同多条 `signed` → `1`；参数/连接错误 → `2`。
+合同层一条都没比到（查询或数据断了）时，会额外报一条
+`no_contract_compared` 并返回 `1`，避免「没核对」被当成「无差异」。
 
 核对脚本从合同表重算，不调用入账服务，因此能抓住入账侧的漏写、多写、串月、串人。
 

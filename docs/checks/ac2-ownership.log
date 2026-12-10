@@ -1,12 +1,9 @@
-# AC2 签约后线索转派，流水 owner_id 仍为签约时负责人
-
-$ python -m pytest -v --no-header tests/test_ac2_ownership.py
-============================= test session starts =============================
-collecting ... collected 3 items
-
+# ac2-ownership — 命令与原始输出（原样生成）
+# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由环境变量注入，不入日志
+date: 2026-12-10
+$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_ac2_ownership.py
 tests/test_ac2_ownership.py::test_owner_and_team_snapshot_survive_a_later_reassignment PASSED [ 33%]
 tests/test_ac2_ownership.py::test_reassignment_event_never_rewrites_the_ledger PASSED [ 66%]
 tests/test_ac2_ownership.py::test_signed_event_without_owner_snapshot_is_refused PASSED [100%]
-
-============================== 3 passed in 9.32s ==============================
-EXIT CODE: 0
+============================== 3 passed in 7.63s ==============================
+# exit code: 0

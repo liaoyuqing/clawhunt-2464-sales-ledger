@@ -1,6 +1,34 @@
-# 全量测试
-
-$ python -m pytest -q --no-header
-.........................                                                [100%]
-25 passed in 81.38s (0:01:21)
-EXIT CODE: 0
+# suite — 全量测试命令与原始输出（原样生成）
+# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由环境变量注入，不入日志
+date: 2026-12-10
+$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests
+tests/test_ac1_idempotency.py::test_second_delivery_of_same_event_creates_no_second_row PASSED [  3%]
+tests/test_ac1_idempotency.py::test_unique_constraint_is_enforced_by_the_database PASSED [  7%]
+tests/test_ac1_idempotency.py::test_bypassing_the_handler_still_hits_the_unique_constraint PASSED [ 10%]
+tests/test_ac1_idempotency.py::test_two_distinct_events_for_one_contract_are_kept_for_the_reconciler PASSED [ 14%]
+tests/test_ac2_ownership.py::test_owner_and_team_snapshot_survive_a_later_reassignment PASSED [ 17%]
+tests/test_ac2_ownership.py::test_reassignment_event_never_rewrites_the_ledger PASSED [ 21%]
+tests/test_ac2_ownership.py::test_signed_event_without_owner_snapshot_is_refused PASSED [ 25%]
+tests/test_ac3_reversal.py::test_void_writes_exactly_one_negative_reversal PASSED [ 28%]
+tests/test_ac3_reversal.py::test_original_signed_row_is_untouched_by_the_void PASSED [ 32%]
+tests/test_ac3_reversal.py::test_reversal_books_into_the_void_month_not_the_signed_month PASSED [ 35%]
+tests/test_ac3_reversal.py::test_replayed_void_event_adds_no_second_reversal PASSED [ 39%]
+tests/test_ac3_reversal.py::test_void_of_a_contract_without_a_signed_entry_is_ignored PASSED [ 42%]
+tests/test_ac4_immutability.py::test_update_is_rejected_by_the_database PASSED [ 46%]
+tests/test_ac4_immutability.py::test_delete_is_rejected_by_the_database PASSED [ 50%]
+tests/test_ac4_immutability.py::test_update_that_matches_no_row_is_still_rejected PASSED [ 53%]
+tests/test_ac4_immutability.py::test_truncate_is_rejected_by_the_database PASSED [ 57%]
+tests/test_ac4_immutability.py::test_normal_insert_still_works PASSED    [ 60%]
+tests/test_ac4_immutability.py::test_guard_triggers_are_installed_in_the_database PASSED [ 64%]
+tests/test_ac5_reconcile.py::test_clean_dataset_reports_no_difference_and_exits_zero PASSED [ 67%]
+tests/test_ac5_reconcile.py::test_a_tampered_ledger_produces_one_diff_row_and_exit_code_1 PASSED [ 71%]
+tests/test_ac5_reconcile.py::test_reconcile_is_read_only PASSED          [ 75%]
+tests/test_ac5_reconcile.py::test_cross_month_reversal_balances_per_contract PASSED [ 78%]
+tests/test_ac5_reconcile.py::test_properly_reversed_contract_is_clean PASSED [ 82%]
+tests/test_ac5_reconcile.py::test_missing_reversal_is_caught_by_the_contract_balance PASSED [ 85%]
+tests/test_migration.py::test_upgrade_creates_tables_and_triggers PASSED [ 89%]
+tests/test_migration.py::test_downgrade_drops_triggers_before_the_table_and_can_be_re_applied PASSED [ 92%]
+tests/test_period_month_guard.py::test_database_rejects_a_period_month_that_disagrees_with_occurred_at PASSED [ 96%]
+tests/test_period_month_guard.py::test_database_accepts_the_month_it_computes_itself PASSED [100%]
+======================== 28 passed in 80.02s (0:01:20) ========================
+# exit code: 0

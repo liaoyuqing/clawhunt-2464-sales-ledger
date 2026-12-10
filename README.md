@@ -22,28 +22,9 @@ app/events/subscribers.py            事件分派与快照校验
 migrations/versions/0001_sales_perf.py  建表 + 四个触发器 + downgrade
 scripts/reconcile_performance.py     核对脚本，差异写 CSV
 scripts/seed_demo.py                 虚构数据演示（可重复执行，验证幂等）
-tests/                               25 个用例，覆盖 5 条验收标准
+tests/                               28 个用例，覆盖 5 条验收标准
 docs/metrics_definition.md           口径说明
 docs/checks/                         逐条验收的原始执行日志
-docker-compose.yml                   本地 PostgreSQL 16（仅复选用，含仅供该卷使用的临时口令）
-```
-
-## 用 Docker 起一个 PostgreSQL 16
-
-不想手工装库就用仓库自带的 compose（只起一个 PG16，无其他组件）：
-
-```bash
-docker compose up -d db                    # 等健康检查通过，约 5–10 秒
-export DATABASE_URL="postgresql+psycopg://sales_perf:sales_perf_dev_only@db:5432/sales_perf"
-```
-
-> 上面串里的口令只属于这份 compose 的临时数据卷，不是任何真实环境的凭据。
-> 从宿主机直连容器时，把主机名 `db` 换成 `$(docker compose port db 5432 | cut -d: -f2)` 所在主机的地址即可；
-> 用 compose 网络内的其他容器连则保持 `db`。
-
-```bash
-docker compose exec db pg_isready -U sales_perf -d sales_perf   # 输出 accepting connections
-docker compose down -v                      # 收工，连数据卷一起删
 ```
 
 ## 安装
@@ -67,7 +48,7 @@ pip install -r requirements.txt
 
 ```bash
 export DATABASE_URL   # 值由部署方的密钥管理提供，不写入仓库、不写进日志
-# 业务表默认建在 public，无需设置 PERF_SCHEMA；只有 pytest 会把表建到用例级临时 schema
+export PERF_SCHEMA=sales2464_demo
 ```
 
 ## 迁移
@@ -92,19 +73,20 @@ python -m pytest -q
 ```
 
 每个用例自动重建一个独立 schema 并跑一遍迁移，结束时不需要清理数据（触发器禁止删除流水）。
-预期输出：`25 passed`。
+预期输出：`28 passed`。
 
 ## 演示与核对
 
 ```bash
-python scripts/seed_demo.py                        # 3 份虚构合同，其中 1 份作废
+python scripts/seed_demo.py                        # 4 份虚构合同，其中 2 份作废（含一份跨年作废）
 python scripts/reconcile_performance.py --out diff.csv
 echo $?                                            # 0
 ```
 
 `seed_demo.py` 用固定的 uuid5 生成事件 id，重复执行会走幂等分支（输出 `duplicate`）。
-`reconcile_performance.py` 只读运行，差异为 0 时退出码 0、`diff.csv` 只有表头；
-人为制造差异后退出码 1，`diff.csv` 逐行给出差额。
+`reconcile_performance.py` 只读运行，两层核对（月度层 + 合同层）差异为 0 时退出码 0，
+`diff.csv` 里只有 `contract` 审计行与 `contract_row` 明细行；人为制造差异后退出码 1，
+差异行逐条给出差额，stderr 还会给出不平衡合同的原因。逐字段含义见 `docs/metrics_definition.md` 第 5 节。
 
 ## 验收对照
 
@@ -114,7 +96,7 @@ echo $?                                            # 0
 | 2 | 转派后 `owner_id` 仍为签约时负责人 | `tests/test_ac2_ownership.py` |
 | 3 | 作废生成 1 条负数 reversal，原记录未改 | `tests/test_ac3_reversal.py` |
 | 4 | 对流水 UPDATE 被数据库拒绝 | `tests/test_ac4_immutability.py` |
-| 5 | 核对脚本差异 0、退出码 0 | `tests/test_ac5_reconcile.py` |
+| 5 | 核对脚本差异 0、退出码 0（含跨月冲回的合同层核对） | `tests/test_ac5_reconcile.py` |
 
 时区边界与数据库侧月份校验见 `tests/test_period_month_guard.py`，迁移升降级见
 `tests/test_migration.py`。逐条原始日志在 `docs/checks/`。

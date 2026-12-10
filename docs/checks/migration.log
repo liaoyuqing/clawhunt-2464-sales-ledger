@@ -1,11 +1,8 @@
-# 补充：迁移升级 / 降级 / 再升级
-
-$ python -m pytest -v --no-header tests/test_migration.py
-============================= test session starts =============================
-collecting ... collected 2 items
-
+# migration — 命令与原始输出（原样生成）
+# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由环境变量注入，不入日志
+date: 2026-12-10
+$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_migration.py
 tests/test_migration.py::test_upgrade_creates_tables_and_triggers PASSED [ 50%]
 tests/test_migration.py::test_downgrade_drops_triggers_before_the_table_and_can_be_re_applied PASSED [100%]
-
-============================= 2 passed in 10.61s ==============================
-EXIT CODE: 0
+============================== 2 passed in 7.94s ==============================
+# exit code: 0

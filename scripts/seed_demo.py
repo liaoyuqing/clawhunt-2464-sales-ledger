@@ -55,6 +55,10 @@ CONTRACTS = (
      datetime(2026, 7, 2, 3, 0, tzinfo=timezone.utc)),
     ("c-3", "lead-3", "HT-DEMO-003", 20, 2_400_000, 120_000,
      datetime(2026, 6, 11, 6, 30, tzinfo=timezone.utc), "signed", None),
+    # 跨年跨月：签约 2026-06、作废 2027-01（签约与冲回分属不同年份与月份）。
+    ("c-4", "lead-1", "HT-DEMO-004", 6, 540_000, 20_000,
+     datetime(2026, 6, 20, 1, 0, tzinfo=timezone.utc), "voided",
+     datetime(2027, 1, 15, 9, 0, tzinfo=timezone.utc)),
 )
 
 

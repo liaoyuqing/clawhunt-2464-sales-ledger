@@ -1,12 +1,12 @@
-# AC5 核对脚本在虚构数据集上差异为 0、退出码为 0
-
-$ python -m pytest -v --no-header tests/test_ac5_reconcile.py
-============================= test session starts =============================
-collecting ... collected 3 items
-
-tests/test_ac5_reconcile.py::test_clean_dataset_reports_no_difference_and_exits_zero PASSED [ 33%]
-tests/test_ac5_reconcile.py::test_a_tampered_ledger_produces_one_diff_row_and_exit_code_1 PASSED [ 66%]
-tests/test_ac5_reconcile.py::test_reconcile_is_read_only PASSED          [100%]
-
-============================= 3 passed in 14.49s ==============================
-EXIT CODE: 0
+# ac5-reconcile — 命令与原始输出（原样生成）
+# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由环境变量注入，不入日志
+date: 2026-12-10
+$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_ac5_reconcile.py
+tests/test_ac5_reconcile.py::test_clean_dataset_reports_no_difference_and_exits_zero PASSED [ 16%]
+tests/test_ac5_reconcile.py::test_a_tampered_ledger_produces_one_diff_row_and_exit_code_1 PASSED [ 33%]
+tests/test_ac5_reconcile.py::test_reconcile_is_read_only PASSED          [ 50%]
+tests/test_ac5_reconcile.py::test_cross_month_reversal_balances_per_contract PASSED [ 66%]
+tests/test_ac5_reconcile.py::test_properly_reversed_contract_is_clean PASSED [ 83%]
+tests/test_ac5_reconcile.py::test_missing_reversal_is_caught_by_the_contract_balance PASSED [100%]
+============================= 6 passed in 21.83s ==============================
+# exit code: 0

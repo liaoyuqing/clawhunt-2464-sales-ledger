@@ -1,50 +1,60 @@
 # 演示数据 + 核对脚本（含迁移降级后再升级）
+# 环境：PostgreSQL 16.16，真库、真迁移；连接信息由环境变量注入（DATABASE_URL / PERF_SCHEMA）
+# PERF_SCHEMA=sales2464_demo，与测试用 schema 隔离
 
 $ python -m alembic downgrade base
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-INFO  [alembic.runtime.migration] Running downgrade 0001_sales_perf -> , sales performance ledger: tables, append-only triggers, period_month guard
+
 EXIT CODE: 0
 
 $ python -m alembic upgrade head
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-INFO  [alembic.runtime.migration] Running upgrade  -> 0001_sales_perf, sales performance ledger: tables, append-only triggers, period_month guard
+
 EXIT CODE: 0
 
-$ python scripts/seed_demo.py
+$ python scripts/seed_demo.py   # 首轮：全部插入
 signed   HT-DEMO-001: inserted
 signed   HT-DEMO-002: inserted
 voided   HT-DEMO-002: inserted
 signed   HT-DEMO-003: inserted
-ledger   reversal: rows=1 sum_cents=-860000
-ledger   signed: rows=3 sum_cents=4460000
+signed   HT-DEMO-004: inserted
+voided   HT-DEMO-004: inserted
+ledger   reversal: rows=2 sum_cents=-1400000
+ledger   signed: rows=4 sum_cents=5000000
 reassigned lead owner: ed79bf91-ddad-5228-8adf-314ca040d5c9
 ledger owner snapshot : 07aea70a-9748-56ee-8c19-52346a3fd365
 owner snapshot preserved: True
 EXIT CODE: 0
 
-$ python scripts/seed_demo.py   # 重跑，观察幂等分支
+$ python scripts/seed_demo.py   # 重跑：观察幂等分支
 signed   HT-DEMO-001: duplicate
 signed   HT-DEMO-002: duplicate
 voided   HT-DEMO-002: duplicate
 signed   HT-DEMO-003: duplicate
-ledger   reversal: rows=1 sum_cents=-860000
-ledger   signed: rows=3 sum_cents=4460000
+signed   HT-DEMO-004: duplicate
+voided   HT-DEMO-004: duplicate
+ledger   reversal: rows=2 sum_cents=-1400000
+ledger   signed: rows=4 sum_cents=5000000
 reassigned lead owner: ed79bf91-ddad-5228-8adf-314ca040d5c9
 ledger owner snapshot : 07aea70a-9748-56ee-8c19-52346a3fd365
 owner snapshot preserved: True
 EXIT CODE: 0
 
 $ python scripts/reconcile_performance.py --out diff.csv
-groups_compared=4
+groups_compared=6
 diff_rows=0
+contracts_compared=4
+contracts_checked=4
+contract_diff_rows=0
+contracts_unbalanced=0
+per_contract_rows=4
 duplicate_signed_contracts=0
 diff_csv=diff.csv
 RESULT: OK
 EXIT CODE: 0
 
-$ cat diff.csv
-line_count=1
-period_month,owner_id,derived_amount_cents,ledger_amount_cents,diff_cents
+$ head -n 4 diff.csv
+scope,period_month,owner_id,contract_id,derived_amount_cents,ledger_amount_cents,diff_cents,signed_cents,reversal_cents,voided_month
+contract,2027-01,,0a0e3df4-7007-533d-9f0b-83ea8d0a45b0,0,0,0,540000,0,2027-01
+contract,2026-07,,4457ef11-2399-599a-85c5-a284f41e1a3a,0,0,0,860000,0,2026-07
+contract,,,4c54e535-fbe9-59fb-be08-175fc2b03cd4,1200000,1200000,0,1200000,0,
 EXIT CODE: 0
+

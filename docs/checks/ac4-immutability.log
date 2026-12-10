@@ -1,15 +1,12 @@
-# AC4 对流水执行 UPDATE 被数据库拒绝
-
-$ python -m pytest -v --no-header tests/test_ac4_immutability.py
-============================= test session starts =============================
-collecting ... collected 6 items
-
+# ac4-immutability — 命令与原始输出（原样生成）
+# 环境：PostgreSQL 16.16（真库、真迁移）；连接串由环境变量注入，不入日志
+date: 2026-12-10
+$ python -m pytest -v --no-header --tb=line -p no:cacheprovider tests/test_ac4_immutability.py
 tests/test_ac4_immutability.py::test_update_is_rejected_by_the_database PASSED [ 16%]
 tests/test_ac4_immutability.py::test_delete_is_rejected_by_the_database PASSED [ 33%]
 tests/test_ac4_immutability.py::test_update_that_matches_no_row_is_still_rejected PASSED [ 50%]
 tests/test_ac4_immutability.py::test_truncate_is_rejected_by_the_database PASSED [ 66%]
 tests/test_ac4_immutability.py::test_normal_insert_still_works PASSED    [ 83%]
 tests/test_ac4_immutability.py::test_guard_triggers_are_installed_in_the_database PASSED [100%]
-
-============================= 6 passed in 18.41s ==============================
-EXIT CODE: 0
+============================= 6 passed in 14.42s ==============================
+# exit code: 0
