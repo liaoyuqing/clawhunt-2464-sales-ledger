@@ -1,0 +1,33 @@
+# PostgreSQL 16 本地实例（仅用于业绩流水模块的端到端复现）
+# 用法：
+#   docker compose up -d db
+#   export DATABASE_URL="postgresql+psycopg://sales_perf:sales_perf_dev_only@db:5432/sales_perf"
+#   python -m alembic upgrade head && python -m pytest -q
+#   docker compose down -v
+# 口令仅用于本机临时卷，不含任何生产凭据；不要把这个文件里的值用于任何真实环境。
+services:
+  db:
+    image: postgres:16
+    container_name: sales-perf-db
+    environment:
+      POSTGRES_DB: sales_perf
+      POSTGRES_USER: sales_perf
+      POSTGRES_PASSWORD: sales_perf_dev_only
+      # 容器时区不影响 timestamptz 语义：时区换算在 SQL 里显式指定 Asia/Shanghai
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sales_perf -d sales_perf"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    shm_size: 256mb
+    restart: "no"
+
+volumes:
+  db-data:

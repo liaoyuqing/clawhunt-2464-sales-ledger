@@ -25,6 +25,25 @@ scripts/seed_demo.py                 虚构数据演示（可重复执行，验�
 tests/                               25 个用例，覆盖 5 条验收标准
 docs/metrics_definition.md           口径说明
 docs/checks/                         逐条验收的原始执行日志
+docker-compose.yml                   本地 PostgreSQL 16（仅复选用，含仅供该卷使用的临时口令）
+```
+
+## 用 Docker 起一个 PostgreSQL 16
+
+不想手工装库就用仓库自带的 compose（只起一个 PG16，无其他组件）：
+
+```bash
+docker compose up -d db                    # 等健康检查通过，约 5–10 秒
+export DATABASE_URL="postgresql+psycopg://sales_perf:sales_perf_dev_only@db:5432/sales_perf"
+```
+
+> 上面串里的口令只属于这份 compose 的临时数据卷，不是任何真实环境的凭据。
+> 从宿主机直连容器时，把主机名 `db` 换成 `$(docker compose port db 5432 | cut -d: -f2)` 所在主机的地址即可；
+> 用 compose 网络内的其他容器连则保持 `db`。
+
+```bash
+docker compose exec db pg_isready -U sales_perf -d sales_perf   # 输出 accepting connections
+docker compose down -v                      # 收工，连数据卷一起删
 ```
 
 ## 安装
@@ -48,7 +67,7 @@ pip install -r requirements.txt
 
 ```bash
 export DATABASE_URL   # 值由部署方的密钥管理提供，不写入仓库、不写进日志
-export PERF_SCHEMA=sales2464_demo
+# 业务表默认建在 public，无需设置 PERF_SCHEMA；只有 pytest 会把表建到用例级临时 schema
 ```
 
 ## 迁移
