@@ -27,6 +27,28 @@ docs/metrics_definition.md           口径说明
 docs/checks/                         逐条验收的原始执行日志
 ```
 
+## 起一个 PostgreSQL 16
+
+仓库自带 `docker-compose.yml`（只有 postgres:16，无其他服务）：
+
+```bash
+docker compose up -d db
+export DATABASE_URL="postgresql+psycopg://sales_perf:sales_perf_dev_only@127.0.0.1:5432/sales_perf"
+```
+
+没有 compose 插件（`docker compose` 报 unknown command）时，用等价的单条命令，库名 / 用户 / 口令 / 端口与上面一致：
+
+```bash
+docker run -d --name sales-perf-db -p 5432:5432 \
+  -e POSTGRES_DB=sales_perf -e POSTGRES_USER=sales_perf -e POSTGRES_PASSWORD=sales_perf_dev_only \
+  postgres:16
+docker exec sales-perf-db pg_isready -U sales_perf -d sales_perf   # 就绪探针，退出码 0 即可用
+```
+
+口令只属于这只临时容器 / 卷，不是任何真实环境凭据；用完 `docker compose down -v` 或
+`docker rm -f sales-perf-db`。已有 PostgreSQL 16 时，只要把 `DATABASE_URL` 指向它即可，
+其余步骤不变。
+
 ## 安装
 
 ```bash
