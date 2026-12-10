@@ -1,0 +1,50 @@
+# 演示数据 + 核对脚本（含迁移降级后再升级）
+
+$ python -m alembic downgrade base
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001_sales_perf -> , sales performance ledger: tables, append-only triggers, period_month guard
+EXIT CODE: 0
+
+$ python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_sales_perf, sales performance ledger: tables, append-only triggers, period_month guard
+EXIT CODE: 0
+
+$ python scripts/seed_demo.py
+signed   HT-DEMO-001: inserted
+signed   HT-DEMO-002: inserted
+voided   HT-DEMO-002: inserted
+signed   HT-DEMO-003: inserted
+ledger   reversal: rows=1 sum_cents=-860000
+ledger   signed: rows=3 sum_cents=4460000
+reassigned lead owner: ed79bf91-ddad-5228-8adf-314ca040d5c9
+ledger owner snapshot : 07aea70a-9748-56ee-8c19-52346a3fd365
+owner snapshot preserved: True
+EXIT CODE: 0
+
+$ python scripts/seed_demo.py   # 重跑，观察幂等分支
+signed   HT-DEMO-001: duplicate
+signed   HT-DEMO-002: duplicate
+voided   HT-DEMO-002: duplicate
+signed   HT-DEMO-003: duplicate
+ledger   reversal: rows=1 sum_cents=-860000
+ledger   signed: rows=3 sum_cents=4460000
+reassigned lead owner: ed79bf91-ddad-5228-8adf-314ca040d5c9
+ledger owner snapshot : 07aea70a-9748-56ee-8c19-52346a3fd365
+owner snapshot preserved: True
+EXIT CODE: 0
+
+$ python scripts/reconcile_performance.py --out diff.csv
+groups_compared=4
+diff_rows=0
+duplicate_signed_contracts=0
+diff_csv=diff.csv
+RESULT: OK
+EXIT CODE: 0
+
+$ cat diff.csv
+line_count=1
+period_month,owner_id,derived_amount_cents,ledger_amount_cents,diff_cents
+EXIT CODE: 0

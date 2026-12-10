@@ -1,0 +1,11 @@
+# 补充：period_month 的上海时区语义与数据库侧校验
+
+$ python -m pytest -v --no-header tests/test_period_month_guard.py
+============================= test session starts =============================
+collecting ... collected 2 items
+
+tests/test_period_month_guard.py::test_database_rejects_a_period_month_that_disagrees_with_occurred_at PASSED [ 50%]
+tests/test_period_month_guard.py::test_database_accepts_the_month_it_computes_itself PASSED [100%]
+
+============================== 2 passed in 7.08s ==============================
+EXIT CODE: 0

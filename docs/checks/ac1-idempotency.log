@@ -1,0 +1,13 @@
+# AC1 同一 contract_signed 事件投递 2 次只生成 1 条流水
+
+$ python -m pytest -v --no-header tests/test_ac1_idempotency.py
+============================= test session starts =============================
+collecting ... collected 4 items
+
+tests/test_ac1_idempotency.py::test_second_delivery_of_same_event_creates_no_second_row PASSED [ 25%]
+tests/test_ac1_idempotency.py::test_unique_constraint_is_enforced_by_the_database PASSED [ 50%]
+tests/test_ac1_idempotency.py::test_bypassing_the_handler_still_hits_the_unique_constraint PASSED [ 75%]
+tests/test_ac1_idempotency.py::test_two_distinct_events_for_one_contract_are_kept_for_the_reconciler PASSED [100%]
+
+============================= 4 passed in 13.44s ==============================
+EXIT CODE: 0

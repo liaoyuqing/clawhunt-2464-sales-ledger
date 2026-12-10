@@ -1,0 +1,6 @@
+# 全量测试
+
+$ python -m pytest -q --no-header
+.........................                                                [100%]
+25 passed in 81.38s (0:01:21)
+EXIT CODE: 0

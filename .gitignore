@@ -1,0 +1,13 @@
+# 本地工作笔记（不属于交付物，不入库）
+BRIEF.md
+REQUIREMENT.md
+REVIEW.md
+session-id.txt
+
+# 运行产物
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+diff.csv
+.env

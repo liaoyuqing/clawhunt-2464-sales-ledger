@@ -1,0 +1,14 @@
+# AC3 作废已签约合同生成 1 条负数 reversal，原 signed 记录未被修改
+
+$ python -m pytest -v --no-header tests/test_ac3_reversal.py
+============================= test session starts =============================
+collecting ... collected 5 items
+
+tests/test_ac3_reversal.py::test_void_writes_exactly_one_negative_reversal PASSED [ 20%]
+tests/test_ac3_reversal.py::test_original_signed_row_is_untouched_by_the_void PASSED [ 40%]
+tests/test_ac3_reversal.py::test_reversal_books_into_the_void_month_not_the_signed_month PASSED [ 60%]
+tests/test_ac3_reversal.py::test_replayed_void_event_adds_no_second_reversal PASSED [ 80%]
+tests/test_ac3_reversal.py::test_void_of_a_contract_without_a_signed_entry_is_ignored PASSED [100%]
+
+============================= 5 passed in 15.08s ==============================
+EXIT CODE: 0

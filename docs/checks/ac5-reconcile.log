@@ -1,0 +1,12 @@
+# AC5 核对脚本在虚构数据集上差异为 0、退出码为 0
+
+$ python -m pytest -v --no-header tests/test_ac5_reconcile.py
+============================= test session starts =============================
+collecting ... collected 3 items
+
+tests/test_ac5_reconcile.py::test_clean_dataset_reports_no_difference_and_exits_zero PASSED [ 33%]
+tests/test_ac5_reconcile.py::test_a_tampered_ledger_produces_one_diff_row_and_exit_code_1 PASSED [ 66%]
+tests/test_ac5_reconcile.py::test_reconcile_is_read_only PASSED          [100%]
+
+============================= 3 passed in 14.49s ==============================
+EXIT CODE: 0
